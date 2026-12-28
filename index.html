@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>IRON FRONT — Tank Assault</title>
+  <style>
+    :root { --ink:#172234; --paper:#e7d8a6; --green:#5e713d; --red:#b64b35; --gold:#f1c75b; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#15191b; font-family:"Trebuchet MS",Arial,sans-serif; }
+    #game { position:relative; width:100vw; height:100vh; overflow:hidden; background:#7c8464; }
+    canvas { position:absolute; inset:0; width:100%; height:100%; }
+    #hud { position:absolute; left:18px; right:18px; top:14px; height:58px; display:flex; align-items:flex-start; justify-content:space-between; pointer-events:none; z-index:3; }
+    .brand { display:flex; gap:10px; align-items:center; color:#f5edd0; text-shadow:0 2px 2px #1a211c; }
+    .brand-mark { width:44px; height:44px; border:3px solid #e9dba8; border-radius:50%; display:grid; place-items:center; font-weight:900; background:#394735; box-shadow:0 3px 0 #20251e; }
+    .brand-text b { display:block; letter-spacing:3px; font-size:16px; }
+    .brand-text span { display:block; font-size:10px; letter-spacing:2px; color:#cbd2af; }
+    #scoreBox { min-width:170px; padding:8px 12px; border:2px solid #e7dcb4; background:rgba(35,48,39,.88); color:#f8f0ce; text-align:right; box-shadow:0 4px 0 rgba(20,26,22,.75); }
+    #scoreBox small { display:block; font-size:9px; letter-spacing:2px; } #score { font-size:25px; font-weight:900; }
+    #healthWrap { position:absolute; left:18px; bottom:16px; z-index:4; width:190px; padding:8px; background:rgba(28,38,31,.82); border:2px solid #dacb99; box-shadow:0 4px 0 rgba(20,26,22,.7); pointer-events:none; }
+    #healthWrap span { display:block; color:#eadfb4; font-size:9px; letter-spacing:2px; margin-bottom:5px; } 
+    #healthTrack { height:12px; background:#182119; border:1px solid #adad82; } #healthBar { height:100%; width:100%; background:linear-gradient(90deg,#9bbb58,#dfcf64); transition:width .15s; }
+    #controls { position:absolute; inset:0; z-index:5; pointer-events:none; }
+    .pad { position:absolute; width:152px; height:152px; border-radius:50%; bottom:18px; pointer-events:auto; touch-action:none; }
+    #movePad { left:22px; opacity:.78; } #firePad { right:22px; opacity:.9; }
+    .pad-base { position:absolute; inset:0; border-radius:50%; border:3px solid rgba(238,226,179,.38); background:rgba(35,49,39,.25); box-shadow:inset 0 0 25px rgba(0,0,0,.16); }
+    .pad-stick { position:absolute; width:58px; height:58px; left:47px; top:47px; border-radius:50%; border:3px solid #dfd0a0; background:rgba(65,82,57,.9); box-shadow:0 5px 0 rgba(20,27,20,.7); }
+    #firePad .pad-base { border:4px solid rgba(238,226,179,.68); background:rgba(132,70,49,.3); }
+    #firePad .pad-stick { width:94px; height:94px; left:29px; top:29px; display:grid; place-items:center; color:#f4df9b; font-size:13px; font-weight:900; letter-spacing:1px; background:rgba(151,70,48,.92); border-width:4px; }
+    #overlay { position:absolute; inset:0; z-index:10; display:grid; place-items:center; background:rgba(24,31,27,.46); backdrop-filter:blur(3px); }
+    #overlay.hidden { display:none; }
+    .card { width:min(390px,calc(100vw - 40px)); padding:28px 24px 22px; text-align:center; background:#e8dcae; color:#263329; border:5px solid #f2e7c1; outline:4px solid #4d5a42; box-shadow:0 12px 35px rgba(10,15,11,.45); }
+    .eyebrow { color:#8a4e38; font-size:10px; letter-spacing:4px; font-weight:900; } 
+    h1 { margin:7px 0 4px; font-size:44px; line-height:.9; letter-spacing:-2px; text-transform:uppercase; } h1 small { display:block; margin-top:8px; font-size:12px; letter-spacing:8px; color:#65714e; }
+    .card p { max-width:290px; margin:18px auto; line-height:1.45; font-size:13px; }
+    button { border:0; padding:13px 22px; background:#4f603e; color:#fff3c9; font-weight:900; letter-spacing:2px; cursor:pointer; box-shadow:0 5px 0 #303929; } button:active { transform:translateY(3px); box-shadow:0 2px 0 #303929; }
+    .keys { margin-top:14px; font-size:10px; color:#66705b; }
+    @media (max-width:700px) { .brand-text { display:none; } #scoreBox { min-width:120px; } #healthWrap { bottom:8px; left:50%; transform:translateX(-50%); width:150px; } .pad { width:125px; height:125px; } #movePad { left:8px; bottom:8px; } #firePad { right:8px; bottom:8px; } .pad-stick { left:34px; top:34px; } #firePad .pad-stick { left:16px; top:16px; } h1 { font-size:38px; } }
+  </style>
+</head>
+<body>
+<div id="game">
+  <canvas id="canvas"></canvas>
+  <div id="hud"><div class="brand"><div class="brand-mark">IF</div><div class="brand-text"><b>IRON FRONT</b><span>ARMORED ASSAULT</span></div></div><div id="scoreBox"><small>SCORE / WAVE <span id="wave">1</span></small><b id="score">0000</b></div></div>
+  <div id="healthWrap"><span>ARMOR INTEGRITY</span><div id="healthTrack"><div id="healthBar"></div></div></div>
+  <div id="controls"><div id="movePad" class="pad"><div class="pad-base"></div><div id="moveStick" class="pad-stick"></div></div><div id="firePad" class="pad"><div class="pad-base"></div><div class="pad-stick">FIRE</div></div></div>
+  <div id="overlay"><div class="card"><div class="eyebrow">NORTH FRONT · 1944</div><h1>Iron Front<small>TANK ASSAULT</small></h1><p>Break through enemy armor. Destroy tanks, evade fire, and hold the line as each wave grows stronger.</p><button id="startBtn">DEPLOY</button><div class="keys">WASD / ARROWS · MOUSE / TAP TO AIM · SPACE TO FIRE</div></div></div>
+</div>
+<script>
+(() => {
+const canvas=document.getElementById('canvas'), ctx=canvas.getContext('2d');
+let W,H,dpr=1,active=false,last=0,score=0,wave=1,spawnTimer=0,fireTimer=0,shake=0;
+const keys={}, bullets=[],enemies=[],particles=[];
+const player={x:0,y:0,a:-Math.PI/2,hp:100,r:18,hit:0};
+let move={x:0,y:0}, firing=false;
+function resize(){ dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; canvas.width=W*dpr; canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); if(!player.x){player.x=W/2;player.y=H*.58;} }
+addEventListener('resize',resize); resize();
+function rand(a,b){return a+Math.random*(b-a)}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function spawnEnemy(){
+  const side=Math.floor(Math.random()*4), m=35; let x,y;
+  if(side===0){x=rand(20,W-20);y=-m}else if(side===1){x=W+m;y=rand(20,H-20)}else if(side===2){x=rand(20,W-20);y=H+m}else{x=-m;y=rand(20,H-20)}
+  enemies.push({x,y,a:0,hp:1+Math.floor(wave/5),r:17,fire:rand(1,3),speed:28+wave*2,turn:rand(-1,1)});
+}
+function reset(){ bullets.length=0;enemies.length=0;particles.length=0; score=0;wave=1;player.hp=100;player.x=W/2;player.y=H*.58;player.hit=0; for(let i=0;i<3;i++)spawnEnemy(); updateHud(); }
+function updateHud(){document.getElementById('score').textContent=String(score).padStart(4,'0');document.getElementById('wave').textContent=wave;document.getElementById('healthBar').style.width=player.hp+'%';}
+function start(){reset();active=true;document.getElementById('overlay').classList.add('hidden');last=performance.now();requestAnimationFrame(loop)}
+document.getElementById('startBtn').onclick=start;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space')firing=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.prevent.preventDefault()});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')firing=false});
+canvas.addEventListener('pointermove',e=>{if(!active)return;const r=canvas.getBoundingRect(); const x=e.clientX-r.left,y=e.clientY-r.top;player.a=Math.atan2(y-player.y,x-player.x)});
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')firing=true}); addEventListener('pointerup',()=>{if(!moveTouch)firing=false});
+let moveTouch=null,fireTouch=null;
+function setupPad(id,stickId,kind){const pad=document.getElementById(id),stick=stickId?document.getElementById(stickId):null;pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);if(kind==='move')moveTouch=e.pointerId;else{fireTouch=e.pointerId;firing=true}});pad.addEventListener('pointermove',e=>{if(e.pointerId!== (kind==='move'?moveTouch:fireTouch))return;const r=pad.getBoundingRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy),max=r.width*.32;if(len>max){dx=dx/len*max;dy=dy/len*max}if(stick){stick.style.transform=`translate(${dx}px,${dy}px)`;move.x=dx/max;move.y=dy/max}if(kind==='fire'){const px=e.clientX-r.left-r.width/2,py=e.clientY-r.top-r.height/2;if(Math.abs(px)+Math.abs(py)>5)player.a=Math.atan2(py,px)}});pad.addEventListener('pointerup',e=>{if(kind==='move'){moveTouch=null;move.x=move.y=0;if(stick)stick.style.transform='';}else{fireTouch=null;firing=false}});pad.addEventListener('pointercancel',()=>{if(kind==='move'){moveTouch=null;move.x=move.y=0;if(stick)stick.style.transform=''}else firing=false});}
+setupPad('movePad','moveStick','move');setupPad('firePad',null,'fire');
+function shoot(e){bullets.push({x:e.x,y:e.y,vx:Math.cos(e.a)*460,vy:Math.sin(e.a)*460,r:4,life:1.5,enemy:e.enemy||false});}
+function burst(x,y,n=8,color='#e1bd65'){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=rand(25,140);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.25,.6),color})}}
+function loop(t){if(!active)return;const dt=Math.min((t-last)/1000,.033);last=t;update(dt);draw();requestAnimationFrame(loop)}
+function update(dt){
+  let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x, my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+move.y;
+  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml} player.x+=mx*145*dt; player.y+=my*145*dt; player.x=Math.max(22,Math.min(W-22,player.x)); player.y=Math.max(70,Math.min(H-22,player.y));
+  if(mx||my)player.a=Math.atan2(my,mx);
+  fireTimer-=dt;if(firing&&fireTimer<=0){shoot({...player,enemy:false});fireTimer=.32}
+  spawnTimer-=dt;if(enemies.length===0&&spawnTimer<=0){wave++;spawnTimer=1.2;for(let i=0;i<Math.min(3+wave,10);i++)spawnEnemy();updateHud()}
+  if(Math.random()<.015*wave&&enemies.length<12&&spawnTimer<-.5)spawnEnemy();
+  for(let i=enemies.length-1;i>=0;i--) {const e=enemies[i];let a=Math.atan2(player.y-e.y,player.x-e.x);e.a=a;const d=dist(e,player);if(d>95){e.x+=Math.cos(a)*e.speed*dt;e.y+=Math.sin(a)*e.speed*dt}else if(d<65){e.x-=Math.cos(a)*e.speed*dt;e.y-=Math.sin(a)*e.speed*dt}e.fire-=dt;if(e.fire<=0&&d<520){shoot({...e,enemy:true});e.fire=rand(1.8,3.4)-Math.min(wave*.04,.7)}}
+  for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0||b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){bullets.splice(i,1);continue}if(!b.enemy&&Math.hypot(b.x-player.x,b.y-player.y)<1000){for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(Math.hypot(b.x-e.x,b.y-e.y)<e.r+6){e.hp--;bullets.splice(i,1);burst(b.x,b.y,5);if(e.hp<=0){burst(e.x,e.y,14,'#c99450');enemies.splice(j,1);score+=100*wave;updateHud()}break}}}else if(b.enemy&&Math.hypot(b.x-player.x,b.y-player.y)<player.r+5){bullets.splice(i,1);player.hp-=12;player.hit=.12;shake=8;burst(b.x,b.y,7,'#d5a44d');updateHud();if(player.hp<=0){active=false;document.querySelector('.card h1').innerHTML='Tank Destroyed';document.querySelector('.card p').textContent=`Final score: ${score}. The front line needs you again.`;document.getElementById('startBtn').textContent='REDEPLOY';document.getElementById('overlay').classList.remove('hidden')}}}
+  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
+  player.hit-=dt;shake*=.85;
+}
+function draw(){ctx.save();if(shake>1)ctx.translate(rand(-shake,shake),rand(-shake,shake));
+  ctx.fillStyle='#7d8664';ctx.fillRect(-10,-10,W+20,H+20);
+  ctx.fillStyle='rgba(52,67,48,.18)';for(let x=-30;x<W+30;x+=64){for(let y=-30;y<H+30;y+=64){ctx.beginPath();ctx.arc(x+(y%128)/2,y,rand(2,5),0,Math.PI*2);ctx.fill()}}
+  ctx.strokeStyle='rgba(62,72,54,.13)';ctx.lineWidth=1;for(let x=0;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  for(const e of enemies)drawTank(e.x,e.y,e.a,false);drawTank(player.x,player.y,player.a,true);
+  for(const b of bullets){ctx.fillStyle=b.enemy?'#d9a14d':'#f2de78';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,220,120,.18)';ctx.beginPath();ctx.arc(b.x,b.y,b.r*2.2,0,Math.PI*2);ctx.fill()}
+  for(const p of particles){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2+rand(0,3),0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+  ctx.restore();
+}
+function drawTank(x,y,a,own){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=own?(player.hit>0?'#d9c56f':'#68764e'):'#a35a43';ctx.strokeStyle=own?'#394731':'#63382f';ctx.lineWidth=3;
+  ctx.fillRect(-19,-12,38,24);ctx.strokeRect(-19,-12,38,24);ctx.fillStyle=own?'#44513a':'#7e4638';ctx.fillRect(-20,-16,38,7);ctx.fillRect(-20,9,38,7);ctx.strokeRect(-20,-16,38,7);ctx.strokeRect(-20,9,38,7);
+  ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=own?'#d6cb9c':'#bda074';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(26,0);ctx.stroke();ctx.restore();ctx.fillStyle='rgba(20,25,20,.18)';ctx.beginPath();ctx.ellipse(x+3,y+18,20,5,0,0,Math.PI*2);ctx.fill();}
+})();
+</script>
+</body>
+</html>
