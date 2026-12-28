@@ -55,7 +55,7 @@ const player={x:0,y:0,a:-Math.PI/2,hp:100,r:18,hit:0};
 let move={x:0,y:0}, firing=false;
 function resize(){ dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; canvas.width=W*dpr; canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); if(!player.x){player.x=W/2;player.y=H*.58;} }
 addEventListener('resize',resize); resize();
-function rand(a,b){return a+Math.random*(b-a)}
+function rand(a,b){return a+Math.random()*(b-a)}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function spawnEnemy(){
   const side=Math.floor(Math.random()*4), m=35; let x,y;
@@ -66,7 +66,7 @@ function reset(){ bullets.length=0;enemies.length=0;particles.length=0; score=0;
 function updateHud(){document.getElementById('score').textContent=String(score).padStart(4,'0');document.getElementById('wave').textContent=wave;document.getElementById('healthBar').style.width=player.hp+'%';}
 function start(){reset();active=true;document.getElementById('overlay').classList.add('hidden');last=performance.now();requestAnimationFrame(loop)}
 document.getElementById('startBtn').onclick=start;
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space')firing=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.prevent.preventDefault()});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'){firing=true;e.preventDefault()}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')firing=false});
 canvas.addEventListener('pointermove',e=>{if(!active)return;const r=canvas.getBoundingRect(); const x=e.clientX-r.left,y=e.clientY-r.top;player.a=Math.atan2(y-player.y,x-player.x)});
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')firing=true}); addEventListener('pointerup',()=>{if(!moveTouch)firing=false});
