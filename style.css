@@ -1,0 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@500;600;700&display=swap');
+
+:root { --amber:#d9ff43; --panel:rgba(18,24,19,.92); --ink:#edf1d9; }
+* { box-sizing:border-box; }
+html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#151912; }
+body { color:var(--ink); font-family:'Rajdhani', sans-serif; }
+#game-shell { position:relative; width:100%; height:100%; overflow:hidden; }
+canvas { display:block; width:100%; height:100%; cursor:crosshair; }
+
+.hud { position:absolute; top:20px; left:24px; right:24px; height:72px; display:flex; align-items:center; pointer-events:none; filter:drop-shadow(0 3px 8px rgba(0,0,0,.45)); }
+.brand { height:58px; display:flex; align-items:center; gap:10px; background:var(--panel); border-left:4px solid var(--amber); padding:8px 18px 8px 10px; clip-path:polygon(0 0,93% 0,100% 100%,0 100%); min-width:250px; }
+.brand-mark { width:38px; height:38px; border:2px solid var(--amber); display:grid; place-items:center; color:var(--amber); font-size:20px; transform:rotate(0deg); }
+.brand strong { display:block; font-family:'Black Ops One', sans-serif; letter-spacing:2px; font-size:20px; }
+.brand span { display:block; color:#9da58e; font-size:10px; letter-spacing:2.5px; }
+.wave-panel,.score-panel { margin-left:12px; height:58px; background:var(--panel); display:flex; flex-direction:column; justify-content:center; padding:5px 18px; border-top:1px solid #4b5543; min-width:90px; }
+.score-panel { margin-left:auto; min-width:155px; text-align:right; }
+.wave-panel span,.score-panel span { color:#969e87; font-size:10px; letter-spacing:2px; }
+.wave-panel strong { color:var(--amber); font-size:28px; line-height:28px; }
+.score-panel strong { font-size:25px; letter-spacing:2px; }
+
+.objective { position:absolute; left:24px; top:110px; border-left:2px solid var(--amber); background:linear-gradient(90deg,rgba(16,21,16,.78),transparent); padding:7px 45px 8px 12px; pointer-events:none; }
+.objective-label { color:var(--amber); font-size:9px; letter-spacing:2.5px; }
+#objectiveText { margin-top:2px; font-size:13px; font-weight:700; letter-spacing:.5px; }
+.objective-count { margin-top:5px; color:#adb5a0; font-size:10px; letter-spacing:1.5px; }
+.objective-count span { color:var(--ink); font-size:17px; }
+
+.status { position:absolute; right:24px; bottom:22px; width:210px; padding:12px 14px; background:rgba(15,20,15,.82); border-right:3px solid var(--amber); pointer-events:none; }
+.status-row { display:flex; align-items:center; height:20px; gap:10px; font-size:10px; letter-spacing:1.5px; }
+.status-row span { width:42px; }
+.bar { flex:1; height:7px; background:#3b4235; transform:skewX(-15deg); overflow:hidden; }
+.bar i { display:block; height:100%; width:100%; background:var(--amber); transition:width .15s; }
+.ammo { display:flex; gap:4px; flex:1; }
+.ammo i { width:7px; height:13px; background:var(--amber); clip-path:polygon(50% 0,100% 25%,100% 100%,0 100%,0 25%); }
+.ammo i.empty { background:#48503f; }
+
+.overlay { position:absolute; inset:0; display:grid; place-items:center; background:rgba(10,13,10,.18); opacity:0; visibility:hidden; transition:.25s; z-index:10; }
+.overlay.active { opacity:1; visibility:visible; }
+.mission-card { width:min(510px,calc(100% - 40px)); padding:32px 42px 26px; background:rgba(18,24,18,.94); border-top:3px solid var(--amber); box-shadow:0 20px 60px rgba(0,0,0,.55); text-align:center; clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px); }
+.eyebrow { color:var(--amber); letter-spacing:3px; font-size:11px; }
+.mission-card h1 { margin:8px 0 2px; font-family:'Black Ops One',sans-serif; font-size:52px; letter-spacing:4px; text-shadow:3px 3px 0 #4b543c; }
+.mission-card p { margin:8px 0 22px; color:#bbc2ad; }
+button { border:0; font-family:'Rajdhani',sans-serif; font-weight:700; }
+.mission-card button { width:190px; height:48px; background:var(--amber); color:#171c12; letter-spacing:3px; font-size:16px; clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); cursor:pointer; }
+.mission-card button:hover { background:#efffa8; }
+.controls { display:flex; justify-content:center; gap:22px; margin-top:24px; color:#929a84; font-size:10px; letter-spacing:1px; }
+.controls b { color:var(--ink); }
+
+.touch-controls { display:none; }
+@media (pointer:coarse), (max-width:760px) {
+  .hud { top:10px; left:10px; right:10px; height:52px; }
+  .brand { min-width:0; height:48px; padding:5px 10px 5px 6px; }
+  .brand-mark { width:32px; height:32px; }
+  .brand strong { font-size:15px; }
+  .brand span { display:none; }
+  .wave-panel { height:48px; min-width:64px; margin-left:6px; padding:4px 8px; }
+  .score-panel { height:48px; min-width:104px; padding:4px 8px; }
+  .score-panel strong { font-size:18px; }
+  .objective { left:10px; top:72px; }
+  .status { right:10px; bottom:10px; width:160px; }
+  .mission-card h1 { font-size:38px; }
+  .controls { gap:10px; }
+  .touch-controls { position:absolute; left:0; right:0; bottom:18px; display:block; pointer-events:none; }
+  .touch-stick { position:absolute; left:22px; bottom:0; width:112px; height:112px; border-radius:50%; border:2px solid rgba(217,255,67,.25); background:rgba(18,24,18,.35); pointer-events:auto; }
+  #stickKnob { position:absolute; width:48px; height:48px; left:30px; top:30px; border-radius:50%; background:rgba(217,255,67,.55); border:2px solid var(--amber); }
+  .fire-button { position:absolute; right:20px; bottom:6px; width:86px; height:86px; border-radius:50%; background:rgba(217,255,67,.82); color:#20251a; border:3px solid #efffa8; font-size:14px; letter-spacing:1px; pointer-events:auto; }
+}

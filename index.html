@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>IRONCLAW</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game" aria-label="Tank battle arena"></canvas>
+
+    <header class="hud">
+      <div class="brand">
+        <div class="brand-mark">▲</div>
+        <div><strong>IRONCLAW</strong><span>ARMORED DIVISION</span></div>
+      </div>
+      <div class="wave-panel">
+        <span>WAVE</span>
+        <strong id="wave">01</strong>
+      </div>
+      <div class="score-panel">
+        <span>SCORE</span>
+        <strong id="score">000000</strong>
+      </div>
+    </header>
+
+    <aside class="objective">
+      <div class="objective-label">OBJECTIVE</div>
+      <div id="objectiveText">Destroy all enemy tanks</div>
+      <div class="objective-count"><span id="remaining">0</span> HOSTILES</div>
+    </aside>
+
+    <aside class="status">
+      <div class="status-row"><span>ARMOR</span><div class="bar"><i id="healthBar"></i></div></div>
+      <div class="status-row"><span>AMMO</span><div class="ammo" id="ammoDots"></div></div>
+    </aside>
+
+    <div id="startScreen" class="overlay active">
+      <div class="mission-card">
+        <div class="eyebrow">MISSION 01 // FRONTLINE</div>
+        <h1>IRONCLAW</h1>
+        <p>Hold the line. Break the enemy armor.</p>
+        <button id="startButton">DEPLOY</button>
+        <div class="controls"><span><b>WASD</b> MOVE</span><span><b>MOUSE</b> AIM</span><span><b>LMB</b> FIRE</span></div>
+      </div>
+    </div>
+
+    <div id="gameOver" class="overlay">
+      <div class="mission-card">
+        <div class="eyebrow">MISSION REPORT</div>
+        <h1 id="endTitle">UNIT LOST</h1>
+        <p id="endText">Final score 000000</p>
+        <button id="restartButton">REDEPLOY</button>
+      </div>
+    </div>
+
+    <div class="touch-controls" id="touchControls">
+      <div class="touch-stick" id="stick"><div id="stickKnob"></div></div>
+      <button class="fire-button" id="fireButton" aria-label="Fire">FIRE</button>
+    </div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
